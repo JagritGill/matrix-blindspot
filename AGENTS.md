@@ -18,7 +18,8 @@ python3 -B -m unittest discover -s tests -v
 python3 -B scripts/check_release.py
 git diff --check HEAD
 ~~~
-Hidden-gap exits 1 intentionally. Complete exits 0; invalid input exits 2.
+Hidden-gap exits 1 intentionally. Complete exits 0; invalid input or a
+closed report output pipe exits 2.
 No full linter or static typechecking tool is configured.
 
 Always filter full rows before projecting pairs, require observations to

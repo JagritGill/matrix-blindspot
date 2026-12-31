@@ -45,3 +45,29 @@ class CliTest(unittest.TestCase):
                 result = cli(path)
                 self.assertEqual((result.returncode, result.stdout), (2, b""))
                 self.assertNotIn(tmp.encode(), result.stderr)
+
+    def test_closed_report_pipe_returns_two_without_traceback(self):
+        raw = json.dumps({"axes": {k: list("12345678") for k in "abcd"},
+                          "exclude": [], "observed": []}).encode()
+        with subprocess.Popen(
+            [sys.executable, "-B", "-m", "matrix_blindspot", "--json", "-"],
+            cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        ) as process:
+            # Close the reading end before sending the manifest, so report
+            # writing reliably fails instead of racing a downstream consumer.
+            process.stdout.close()
+            _, error = process.communicate(raw, timeout=10)
+        self.assertEqual(process.returncode, 2)
+        self.assertEqual(error, b"matrix-blindspot: could not write report\n")
+
+    def test_nested_duplicates_and_invalid_observation_values(self):
+        for raw in (
+            b'{"axes":{"a":["x"],"\\u0061":["x"],"b":["y"]},"exclude":[],"observed":[]}',
+            b'{"axes":{"a":["x"],"b":["y"]},"exclude":[{"a":"x","a":"x"}],"observed":[]}',
+            b'{"axes":{"a":["x"],"b":["y"]},"exclude":[],"observed":[{"a":"x","a":"x","b":"y"}]}',
+            b'{"axes":{"a":["x"],"b":["y"]},"exclude":[],"observed":[{"a":["x"],"b":"y"}]}',
+        ):
+            with self.subTest(raw=raw):
+                result = cli("--json", "-", raw=raw)
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+                self.assertNotIn(b"Traceback", result.stderr)

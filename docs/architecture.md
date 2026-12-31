@@ -24,3 +24,5 @@ Exit status does not assert t-way coverage above two axes, test outcome,
 cost effectiveness, or parity with a hosting provider. There is no
 implicit include, expression expansion or remote read. STDIN may wait
 for EOF; named file reading is POSIX-specific and rejects final symlinks.
+Report output is flushed before reporting success; a closed downstream
+pipe reports a bounded diagnostic and exit 2 rather than a traceback.

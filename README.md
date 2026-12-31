@@ -32,7 +32,8 @@ python3 -B -m matrix_blindspot examples/complete.json
 
 [hidden-gap.json](examples/hidden-gap.json) exits **1**. [complete.json](examples/complete.json)
 adds the two needed jobs and exits **0** with 11/11 pairs. Invalid input
-exits **2**. “Complete” means pairwise coverage only, not every feasible
+exits **2**; a closed report output pipe also exits **2**, without a
+Python traceback. “Complete” means pairwise coverage only, not every feasible
 full job. It says nothing about whether any test passed.
 
 ## Supply a finite matrix

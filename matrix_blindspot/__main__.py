@@ -45,7 +45,15 @@ def main() -> int:
     except ManifestError as exc:
         print(f"matrix-blindspot: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report, indent=2) if args.json else _text(report))
+    try:
+        print(json.dumps(report, indent=2) if args.json else _text(report), flush=True)
+    except BrokenPipeError:
+        # Discard the failed buffered write before interpreter shutdown.
+        # The platform null device is not a user-controlled output path.
+        with open(os.devnull, "w") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        print("matrix-blindspot: could not write report", file=sys.stderr)
+        return 2
     return 0 if report["complete"] else 1
 
 
